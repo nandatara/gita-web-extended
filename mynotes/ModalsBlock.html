@@ -1,0 +1,515 @@
+    <!-- 
+    ================================================================
+    == MODALS (AI Chat & Settings) =================================
+    ================================================================
+-->
+
+    <!-- AI CHAT MODAL -->
+    <div id="ai-chat-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeAiChat()">
+        <div id="ai-chat-modal-box" class="w-full max-w-2xl rounded-xl shadow-2xl p-6 overflow-y-auto modal-box opacity-0 scale-95" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="ai-chat-title" class="text-xl font-bold" style="color: var(--color-text-header);">Ask the Gita Guide</h3>
+                <button onclick="closeAiChat()" class="p-1 rounded-full hover:text-white transition-all" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <p class="font-semibold" style="color: var(--color-text-dim);">About Verse:</p>
+                <div id="ai-chat-context" class="text-sm iast p-3 rounded-md max-h-32 overflow-y-auto" style="background-color: var(--color-bg-input); border: 1px solid var(--color-border-main);"></div>
+                <input type="hidden" id="ai-chat-verse-full-context">
+            </div>
+            
+            <div class="mb-4">
+                <label for="ai-chat-query" class="font-semibold" style="color: var(--color-text-dim);">Your Question:</label>
+                <div class="flex gap-2 mt-1">
+                    <input type="text" id="ai-chat-query" placeholder="e.g., What is the deeper meaning?" class="flex-grow border rounded-md p-2 focus:outline-none focus:ring-2"
+                           style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); ring-color: var(--color-text-accent);">
+                    <button id="ai-chat-submit-btn" onclick="handleAiChatSubmit()" class="text-white font-semibold px-4 py-2 rounded-md transition-all flex items-center justify-center" style="background-color: #ea580c; opacity: 1;">
+                        Ask
+                    </button>
+                </div>
+            </div>
+            
+            <div>
+                <p class="font-semibold" style="color: var(--color-text-dim);">Gita Guide's Answer:</p>
+                <div id="ai-chat-loader" class="hidden mt-4">
+                    <div class="flex items-center gap-2" style="color: var(--color-text-dim);">
+                        <div class="loader" style="width:24px; height:24px; border-width: 3px;"></div>
+                        Thinking...
+                    </div>
+                </div>
+                <div id="ai-chat-response" class="mt-2 p-3 rounded-md border min-h-[50px]" style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main);">
+                    Ask a question to receive an answer.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeSettingsModal()">
+        <div id="settings-modal-box" class="w-full max-w-lg rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold" style="color: var(--color-text-header);">Settings</h3>
+                <button onclick="closeSettingsModal()" class="p-1 rounded-full hover:text-white transition-all" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="mb-6">
+                <label class="font-semibold block mb-2" style="color: var(--color-text-dim);">Theme Mode</label>
+                <div class="flex items-center" onclick="event.stopPropagation()">
+                    <span class="text-sm mr-3" style="color: var(--color-text-dim);">Light</span>
+                    <label for="theme-toggle" class="flex items-center cursor-pointer">
+                        <div class="relative">
+                            <input type="checkbox" id="theme-toggle" class="sr-only" onchange="toggleThemeMode(event)">
+                            <div class="toggle-bg block w-11 h-6 rounded-full" style="background-color: var(--color-bg-input); border: 1px solid var(--color-border-main);"></div>
+                        </div>
+                    </label>
+                    <span class="text-sm ml-3" style="color: var(--color-text-dim);">Dark</span>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="font-semibold block mb-3" style="color: var(--color-text-dim);">Theme Color</label>
+                <div id="theme-picker-grid" class="grid grid-cols-10 gap-3">
+                    </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="api-key-input" class="font-semibold block mb-2" style="color: var(--color-text-dim);">Gemini API Key</label>
+                <p class="text-sm mb-2" style="color: var(--color-text-dim);">
+                    Paste your API key from Google AI Studio.
+                </p>
+                <input type="password" id="api-key-input" placeholder="Enter your API key" class="w-full border rounded-md p-2 focus:outline-none focus:ring-2"
+                       style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); ring-color: var(--color-text-accent);">
+                <p id="api-key-status" class="text-sm mt-2" style="color: var(--color-text-dim);"></p>
+            </div>
+            
+            <div class="flex justify-end">
+                <button onclick="saveSettings()" class="text-white font-semibold px-5 py-2 rounded-md transition-all flex items-center justify-center" style="background-color: #2563eb; opacity: 1;">
+                    Save Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div id="stats-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeStatsModal()">
+        <div id="stats-modal-box" class="w-full max-w-4xl rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            
+            <div class="flex justify-between items-center mb-4 flex-shrink-0">
+                <h3 id="stats-modal-title" class="text-xl font-bold" style="color: var(--color-text-header);">Gita Statistics</h3>
+                <div class="flex items-center gap-3">
+                    <button id="stats-toggle-btn" onclick="toggleConcordanceMode()" class="text-xs font-bold px-3 py-1 rounded border uppercase tracking-wider transition-all hover:bg-opacity-10" style="color: var(--color-text-accent); border-color: var(--color-text-accent);">View Word Index</button>
+                    <button onclick="closeStatsModal()" class="p-1 rounded-full hover:text-white transition-all" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="stats-dashboard-view" class="overflow-y-auto flex-grow pr-2">
+                <div class="mb-6 grid grid-cols-2 gap-4">
+                    <div class="p-4 rounded-lg" style="background-color: var(--color-bg-input);">
+                        <div class="text-sm font-semibold uppercase" style="color: var(--color-text-dim);">Total Chapters</div>
+                        <div id="stats-total-chapters" class="text-3xl font-bold" style="color: var(--color-text-accent);">...</div>
+                    </div>
+                    <div class="p-4 rounded-lg" style="background-color: var(--color-bg-input);">
+                        <div class="text-sm font-semibold uppercase" style="color: var(--color-text-dim);">Total Verses</div>
+                        <div id="stats-total-verses" class="text-3xl font-bold" style="color: var(--color-text-accent);">...</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Sanskrit Token Analysis</h4>
+                    <div class="grid grid-cols-3 gap-4 mb-2">
+                        <div class="p-4 rounded-lg text-center border" style="background-color: var(--color-bg-input); border-color: var(--color-border-main);">
+                            <div class="text-xs uppercase font-bold mb-1" style="color: var(--color-text-dim);">Total Tokens</div>
+                            <div id="stats-total-tokens" class="text-2xl font-bold" style="color: var(--color-text-accent);">...</div>
+                        </div>
+                        <div class="p-4 rounded-lg text-center border" style="background-color: var(--color-bg-input); border-color: var(--color-border-main);">
+                            <div class="text-xs uppercase font-bold mb-1" style="color: var(--color-text-dim);">Unique Tokens</div>
+                            <div id="stats-unique-tokens" class="text-2xl font-bold" style="color: var(--color-text-link);">...</div>
+                        </div>
+                        <div class="p-4 rounded-lg text-center border" style="background-color: var(--color-bg-input); border-color: var(--color-border-main);">
+                            <div class="text-xs uppercase font-bold mb-1" style="color: var(--color-text-dim);">Avg/Verse</div>
+                            <div id="stats-avg-tokens" class="text-2xl font-bold" style="color: var(--color-text-header);">...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Top 500 Frequent</h4>
+                        <div class="h-[500px] overflow-y-auto border rounded-lg" style="border-color: var(--color-border-main);">
+                            <table class="w-full text-sm text-left">
+                                <thead style="background-color: var(--color-bg-input); color: var(--color-text-dim);">
+                                    <tr><th class="p-2 pl-4">Word</th><th class="p-2">Count</th><th class="p-2 text-right">Action</th></tr>
+                                </thead>
+                                <tbody id="stats-top-words-body" style="color: var(--color-text-main);"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Rare Gems (Longest)</h4>
+                        <div class="h-[500px] overflow-y-auto border rounded-lg" style="border-color: var(--color-border-main);">
+                            <table class="w-full text-sm text-left">
+                                <thead style="background-color: var(--color-bg-input); color: var(--color-text-dim);">
+                                    <tr><th class="p-2 pl-4">Word</th><th class="p-2">Length</th><th class="p-2 text-right">Action</th></tr>
+                                </thead>
+                                <tbody id="stats-rare-words-body" style="color: var(--color-text-main);"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Verses per Chapter</h4>
+                    <div id="stats-verse-grid" class="grid grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+
+            <div id="stats-concordance-view" class="hidden overflow-hidden flex-col h-full">
+                <div class="mb-4">
+                    <input type="text" id="concordance-search" placeholder="Filter words..." onkeyup="filterConcordance(this.value)"
+                           class="w-full border rounded-md p-2 focus:outline-none focus:ring-2 devanagari-placeholder"
+                           style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); font-family: 'Tiro Devanagari Sanskrit', serif;">
+                </div>
+                <div id="concordance-list" class="overflow-y-auto flex-grow grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2 pr-2 content-start"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dictionary Modal -->
+    <div id="dict-modal" class="hidden fixed inset-0 z-[70] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeDictionaryModal()">
+        <div id="dict-modal-box" class="w-full max-w-2xl rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95 flex flex-col max-h-[85vh]" style="background-color: var(--color-bg-modal);" onclick="event.stopPropagation()">
+            
+        <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold" style="color: var(--color-text-header);">Sanskrit Dictionary</h3>
+                    
+                    <select id="dict-source-select" class="ml-4 p-1 rounded border text-sm focus:outline-none" 
+                            style="background-color: var(--color-bg-input); color: var(--color-text-main); border-color: var(--color-border-main);">
+                        <option value="mw">Monier-Williams (Sans-Eng)</option>
+                        <option value="apte">Apte (Sans-Eng)</option>
+                        <option value="aptehindi">Apte (Sans-Hindi)</option>
+                        <option value="mwe">MW English (Eng-Sans)</option>
+                    </select>
+
+                    <button onclick="closeDictionaryModal()" class="ml-auto p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+            </div>        
+                <div class="mb-4">
+                    <div class="relative">
+                        <input type="text" id="dict-search-input" placeholder="Enter Sanskrit Word (e.g. योग, धर्म)..." 
+                               class="w-full border rounded-lg p-3 pr-12 text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 devanagari"
+                               style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main);">
+                        <button onclick="handleDictSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-teal-600 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </button>
+                    </div>
+                    <p class="text-xs mt-2 text-gray-500">Note: Search is case-sensitive. Please use Devanagari.</p>
+                </div>
+
+                <div id="dict-results" class="flex-grow overflow-y-auto p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                    <div class="text-center text-gray-400 mt-10 italic">
+                        Results will appear here.
+                    </div>
+                </div>
+            </div>
+    </div>
+
+    <!-- Glossary Modal -->
+    <div id="glossary-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeGlossaryModal()">
+        <div id="glossary-modal-box" class="w-full max-w-6xl rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 flex-shrink-0 gap-4">
+                <h3 class="text-xl font-bold whitespace-nowrap" style="color: var(--color-text-header);">Sanskrit Epithets</h3>
+                <input type="text" id="epithet-search-input" placeholder="Filter by meaning (e.g., 'wealth', 'hair', 'sleep')..." 
+                       onkeyup="filterGlossary(this.value)"
+                       class="border rounded-md p-2 w-full md:w-1/2 focus:outline-none focus:ring-2"
+                       style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); ring-color: var(--color-text-accent);">
+                <button onclick="closeGlossaryModal()" class="p-1 rounded-full hover:text-white transition-all self-end md:self-center" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="overflow-y-auto flex-grow pr-2"><div id="epithet-grid-container" class="epithet-grid"></div></div>
+        </div>
+    </div>
+
+    <!-- Grammar Modal -->
+    <div id="grammar-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop" onclick="closeGrammarModal()">
+        <div class="w-full max-w-6xl rounded-xl shadow-2xl bg-white dark:bg-gray-900 overflow-hidden flex flex-col md:flex-row h-[85vh]" onclick="event.stopPropagation()">
+            
+            <div class="w-full md:w-2/5 p-6 flex flex-col border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-orange-600">Grammar Lab <span class="text-sm text-gray-400">1.1</span></h3>
+                    <button onclick="closeGrammarModal()" class="text-gray-400 hover:text-gray-600"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                </div>
+
+                <div class="mb-6 border-b border-gray-200 dark:border-gray-700 pb-3">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Grammar Modules</h4>
+                    <div class="flex flex-wrap gap-2 text-sm">
+                        <button onclick="setGrammarMode('definitions')" class="px-2 py-1 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition">Definitions (संज्ञा)</button>
+                        <button onclick="openPadacchedaView()" class="px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 hover:bg-blue-200 transition">Padaccheda</button>
+                        <button onclick="setGrammarMode('declension')" class="px-2 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 hover:bg-green-200 transition">Declension</button>
+                        <button onclick="setGrammarMode('conjugation')" class="px-2 py-1 rounded-full bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 hover:bg-red-200 transition">Conjugation (Ganas)</button>
+                        <button onclick="setGrammarMode('sandhi')" class="px-2 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 hover:bg-yellow-200 transition">Sandhi</button>
+                        <button onclick="setGrammarMode('karak')" class="px-2 py-1 rounded-full bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 hover:bg-purple-200 transition">Kārak (Vibhakti)</button>
+                        <button onclick="setGrammarMode('pratyaya')" class="px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 hover:bg-orange-200 transition">Pratyayas</button>
+                        <button onclick="setGrammarMode('samas')" class="px-2 py-1 rounded-full bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 hover:bg-teal-200 transition">Samās</button>
+                    </div>
+                </div>
+
+                <div id="grammar-chips" class="flex flex-wrap gap-2">
+                </div>
+                <div id="grammar-details" class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 flex-grow">
+                    <p class="text-gray-500 italic mt-10 text-center">Click a word above to analyze.</p>
+                </div>
+            </div>
+
+            <div class="w-full md:w-3/5 bg-black flex flex-col items-center justify-center relative p-4" style="min-height: 400px;">
+                <h4 class="absolute top-4 left-4 text-xs font-bold text-gray-500 uppercase tracking-wider z-10">Visual Reference</h4>
+                
+                <div id="grammar-media-image" class="w-full h-full flex items-center justify-center">
+                    <img id="grammar-ref-image" src="" class="max-h-full max-w-full object-contain shadow-xl rounded border border-gray-700">
+                </div>
+
+                <div id="grammar-media-video" class="hidden w-full h-full items-center justify-center">
+                    <iframe id="grammar-ref-video" class="w-full h-full rounded shadow-xl border border-gray-700" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+                <button id="grammar-video-toggle" class="hidden absolute bottom-6 right-6 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 transition-transform transform hover:scale-105" onclick="toggleGrammarVideo()">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Watch Video</span>
+                </button>
+            </div>
+        </div>
+    </div>    
+
+    <!-- Chapter Summary Modal -->
+    <div id="chapter-info-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeChapterInfo()">
+        <div id="chapter-info-box" class="w-full max-w-3xl rounded-xl shadow-2xl bg-white dark:bg-gray-900 overflow-hidden flex flex-col max-h-[90vh] transform scale-95 transition-all duration-300" onclick="event.stopPropagation()">
+            
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-start bg-gray-50 dark:bg-gray-800">
+                <div>
+                    <h3 class="text-sm font-bold text-orange-600 uppercase tracking-wider mb-1">Chapter <span id="ci-number"></span></h3>
+                    <h2 id="ci-title" class="text-2xl font-bold text-gray-900 dark:text-white leading-tight"></h2>
+                    <p id="ci-translation" class="text-lg text-gray-600 dark:text-gray-300 mt-1 font-medium"></p>
+                </div>
+                <button onclick="closeChapterInfo()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto">
+                <div class="mb-6 bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
+                    <h4 class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase mb-1">Meaning</h4>
+                    <p id="ci-meaning" class="text-gray-800 dark:text-gray-200 italic"></p>
+                </div>
+
+                <div class="mb-8">
+                    <h4 class="flex items-center text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3 border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <span class="mr-2">🇬🇧</span> Summary (English)
+                    </h4>
+                    <p id="ci-summary-en" class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <div>
+                    <h4 class="flex items-center text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3 border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <span class="mr-2">🇮🇳</span> सारांश (Hindi)
+                    </h4>
+                    <p id="ci-summary-hi" class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line devanagari text-base"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reference Modal -->
+    <div id="reference-modal" class="hidden fixed inset-0 z-[70] p-4 flex items-center justify-center bg-black bg-opacity-70 backdrop-blur-sm opacity-0 transition-opacity duration-300" onclick="closeReferenceModal()">
+        <div id="reference-modal-box" class="bg-white dark:bg-gray-800 w-full max-w-7xl h-[90vh] rounded-xl shadow-2xl flex flex-col transform scale-95 transition-transform duration-300 border border-gray-200 dark:border-gray-700" onclick="event.stopPropagation()">
+            
+            <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 rounded-t-xl">
+                <h2 class="text-xl font-bold text-purple-700 dark:text-purple-400 flex items-center gap-2">
+                    <span>ॐ</span> Sanskrit Reference
+                </h2>
+                <button onclick="closeReferenceModal()" class="text-gray-500 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row gap-4">
+                <div class="flex gap-2 overflow-x-auto">
+                    <button onclick="filterGrammar('all')" id="tab-all" class="px-4 py-2 rounded-lg text-sm font-medium bg-purple-600 text-white shadow">All</button>
+                    <button onclick="filterGrammar('upasarga')" id="tab-upasarga" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Upasargas</button>
+                    <button onclick="filterGrammar('avyaya')" id="tab-avyaya" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Avyayas</button>
+                    <button onclick="filterGrammar('roots')" id="tab-roots" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Roots</button>
+                    <button onclick="filterGrammar('prakriya')" id="tab-prakriya" class="px-4 py-2 rounded-lg text-sm font-medium t
+                    ext-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Derivations</button>
+                    <button onclick="filterGrammar('vocab')" id="tab-vocab" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Vocabulary</button>
+                </div>
+                <input type="text" id="grammar-search" placeholder="Search..." class="flex-grow p-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100">
+            </div>
+
+            <div id="grammar-content" class="flex-1 overflow-y-auto p-4 bg-gray-50 dark:bg-gray-900 w-full">
+            </div>
+        </div>
+    </div>
+
+    <!-- Arch Modal -->
+    <div id="arch-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeArchModal()">
+        <div id="arch-modal-box" class="w-full max-w-7xl rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95 flex flex-col max-h-[95vh]" style="background-color: var(--color-bg-modal);" onclick="event.stopPropagation()">
+ 
+            <!-- Developer's Notebook -->           
+            <div class="flex justify-between items-center mb-4 flex-shrink-0">
+                <div>
+                    <h3 class="text-2xl font-bold" style="color: var(--color-text-header);">Developer's Notebook</h3>
+                    <p class="text-sm opacity-75" style="color: var(--color-text-dim);">System Architecture & Web Concepts</p>
+                </div>
+                <button onclick="closeArchModal()" 
+                        class="p-1 rounded-full hover:text-white transition-all" 
+                        style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                    <svg xmlns="http://www.w3.org/2000/svg" 
+                        class="w-8 h-8" 
+                        fill="none" 
+                        viewBox="0 0 24 24" 
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+                <div class="overflow-y-auto flex-grow pr-2">
+
+             <!-- Project Architecture Part I Project Architecture 3 slides -->           
+            <div class="mb-8">
+                <h4 class="text-lg font-bold mb-4 pb-2 border-b border-gray-200 dark:border-gray-700" style="color: var(--color-text-accent);">
+                    PART I: System Overview
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Index-1.png', 'HTML Structure & Setup')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/Index-1.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">1. HTML Skeleton</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/PageLoad-1.png', 'Initialization Sequence')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/PageLoad-1.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">2. Init Sequence</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Data-Scripts.png', 'Data Modules & Loading')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/Data-Scripts.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">3. Data Layer</h4></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Architecture Part II UI Components 3 slides -->
+            <div class="mb-8">
+                <h4 class="text-lg font-bold mb-4 pb-2 border-b border-gray-200 dark:border-gray-700" style="color: var(--color-text-accent);">
+                    PART II: UI Components
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/PageLoad-2.png', 'Header & Controls')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/PageLoad-2.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">Header Logic</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/MainContentArea.png', 'Verse Container & Search Results')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/MainContentArea.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">Main Content</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Index-2.png', 'Interactivity & Accessibility')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/Index-2.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">UX & A11y</h4></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Architecture Part III Features & Modals (UI) 3 slides -->
+            <div class="mb-8">
+                <h4 class="text-lg font-bold mb-4 pb-2 border-b border-gray-200 dark:border-gray-700" style="color: var(--color-text-accent);">
+                    PART III: Features & Modals (UI)
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/AI-Chat-Modal.png', 'AI Guide UI')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/AI-Chat-Modal.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">AI Module UI</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Settings-Modal.png', 'Settings UI')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/Settings-Modal.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">Settings UI</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Themes.png', 'Theme Engine UI')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/Themes.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">Theme Engine</h4></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Architecture Part IV Feature Logic and Workflow 4 slides -->
+            <div class="mb-8">
+                <h4 class="text-lg font-bold mb-4 pb-2 border-b border-gray-200 dark:border-gray-700" style="color: var(--color-text-accent);">
+                    PART IV: Feature Logic & Workflows
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/AiModule.png', 'AI Logic Workflow')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/AiModule.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">1. AI Guide Logic</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/EpithetEngine.png', 'Epithet Engine Logic')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/EpithetEngine.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">2. Epithet Logic</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/StatsConcordance.png', 'Stats & Concordance Logic')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/StatsConcordance.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">3. Stats Logic</h4></div>
+                    </div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/GrammarLab.png', 'Grammar Lab Logic')">
+                        <div class="overflow-hidden rounded-t-lg border border-gray-300 dark:border-gray-600"><img src="images/architecture/GrammarLab.png" class="w-full h-40 object-cover object-top transition-transform duration-500 group-hover:scale-105"></div>
+                        <div class="p-2 bg-gray-100 dark:bg-gray-800 rounded-b-lg border-x border-b border-gray-300 dark:border-gray-600"><h4 class="font-semibold text-xs text-center uppercase" style="color: var(--color-text-main);">4. Grammar Logic</h4></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Architecture Part V Case Study The Search Engine 10 slides -->
+            <div class="mb-8">
+                <h4 class="text-lg font-bold mb-4 pb-2 border-b border-gray-200 dark:border-gray-700" style="color: var(--color-text-accent);">
+                    PART V: Case Study - The Search Engine
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-1-Flowchart.png', '1. Logic Flow')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-1-Flowchart.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">1. Logic Flow</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-2-Events.png', '2. Event Listeners')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-2-Events.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">2. Event Listeners</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-3-Logic.png', '3. Core Logic')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-3-Logic.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">3. Core Logic</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-4a-Steps.png', '4a. Analysis Table')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-4a-Steps.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">4a. Analysis Table</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-4b-Steps.png', '4b. Analysis Table')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-4b-Steps.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">4b. Analysis Table</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-5a-Render.png', '5a. Rendering')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-5a-Render.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">5a. Rendering</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-5b-RenderDocs.png', '5b. Logic Explained')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-5b-RenderDocs.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">5b. Logic Explained</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-6-Clear.png', '6. Clearing State')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-6-Clear.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">6. Clearing State</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-7-Summary.png', '7. Lifecycle')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-7-Summary.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">7. Lifecycle</span></div></div>
+                    <div class="arch-card group cursor-pointer" onclick="openLightbox('images/architecture/Search-8-Performance.png', '8. Performance')"><div class="overflow-hidden rounded-lg border border-gray-400 dark:border-gray-600 shadow-sm"><img src="images/architecture/Search-8-Performance.png" class="w-full h-32 object-cover object-top"></div><div class="mt-1 text-center"><span class="text-xs font-mono" style="color: var(--color-text-dim);">8. Performance</span></div></div>
+                </div>
+            </div>
+            
+                 </div>                
+            </div>
+        </div>
+    </div> 
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-[100] bg-black bg-opacity-95 flex flex-col items-center justify-center p-4 opacity-0 transition-opacity duration-300" onclick="closeLightbox()">
+        <button class="absolute top-4 right-4 text-white p-2 rounded-full hover:bg-gray-800 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+        <img id="lightbox-img" src="" class="max-w-full max-h-[85vh] object-contain shadow-2xl border-2 border-gray-700 rounded-lg" onclick="event.stopPropagation()">
+        <h3 id="lightbox-caption" class="text-white mt-4 text-xl font-semibold tracking-wide"></h3>
+    </div>
+
+    <!-- Epithet Tooltip -->
+    <div id="epithet-tooltip" class="hidden absolute bg-white p-4 rounded shadow-lg z-[70] max-w-xs border border-gray-200">
+        <h4 id="epithet-tooltip-title" class="font-bold text-lg mb-2 text-orange-600"></h4>
+        <p id="epithet-tooltip-text" class="text-gray-800 text-sm"></p>
+    </div>
+
+    <!-- Audio Indicator -->
+    <div id="audio-indicator" class="hidden fixed bottom-4 right-4 z-[60]">
+        <img src="images/playing.gif" alt="Audio playing" class="w-16 h-16 rounded-full shadow-lg">
+    </div>

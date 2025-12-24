@@ -1,0 +1,17 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Node stuff (if any)
+node_modules/
+.dist/
+.cache/
+
+# Big data & audio (served from Netlify data/audio sites)
+data/
+audio/
+
+# Optional: if you have local temp copies
+*.zip
+*.7z

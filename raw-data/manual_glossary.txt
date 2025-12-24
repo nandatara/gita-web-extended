@@ -1,0 +1,15 @@
+# Format: Word = Meaning
+# You can add Hindi or English words here. The script will auto-detect.
+dhṛtarāṣṭra = King Dhritarashtra / राजा धृतराष्ट्र
+dhṛitarāśhtra = King Dhritarashtran / राजा धृतराष्ट्र
+samavetā = having gathered (visarg elision) / इकट्ठे हुए (विसर्ग लोप)
+समवेता = इकट्ठे हुए (विसर्ग लोप) / having gathered 
+धृतराष्ट्र = Dhritarashtra (King of the Kurus) / धृतराष्ट्र (कुरु राजा)
+उवाच = Said / बोले
+सञ्जय = Sanjaya / हे सञ्जय
+धर्मक्षेत्रे = In the field of Dharma / धर्मभूमि पर
+कुरुक्षेत्रे = In Kurukshetra / कुरुक्षेत्र में
+पाण्डवाश्चैव = पाण्डवाः + च + एव = और पाण्डु के पुत्रों ने भी /and also sons of Pandu (visarg sandhi)
+pāṇḍavāśhchaiva =  pāṇḍavā + ca + aiva = and certainly sons of Pandu / और पाण्डु के पुत्रों ने भी (visarg sandhi)
+किमकुर्वत = किम् + अकुर्वत = क्या किया / what did they do
+kimakurvata = kim + akurvata = what did they do / क्या किया

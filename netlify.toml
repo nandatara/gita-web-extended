@@ -1,0 +1,27 @@
+# Netlify Configuration File
+
+[build]
+  # This tells Netlify that your index file is in the root folder
+  publish = "." 
+
+# 1. OPTIMIZATION: Cache Audio Files
+# Since verse audio doesn't change, we tell the browser to keep it for 1 year.
+# This makes the "Auto-Play" feel instant after the first load.
+[[headers]]
+  for = "/audio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# 2. OPTIMIZATION: Cache Fonts
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# 3. SECURITY: Basic security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"

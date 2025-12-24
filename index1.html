@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Bhagavad Gita</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🕉️</text></svg>">
+    
+    <!-- CSS & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap">
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+</head>
+
+<body class="min-h-screen">
+
+    <!-- Decorative background symbol -->
+    <span style="font-size: 30px;">🕉️</span>
+
+    <!-- ===========================================================================================
+         HEADER (Restructured into 3 Zones: Search, Navigation, Tools)
+    ============================================================================================ -->
+    <header class="p-4 sticky top-0 z-50 shadow-lg" style="background-color: var(--color-bg-header);">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <h1 class="text-xl md:text-2xl font-bold" style="color: var(--color-text-header);">
+                Interactive Bhagavad Gita
+            </h1>
+
+            <div class="flex items-center w-full md:w-auto">
+                <!-- ZONE 1: Search Zone -->
+                <div class="relative w-full max-w-sm md:mr-4">
+                    <input type="search" id="search-input" placeholder="Search (e.g., 'dharma', 'self')" 
+                           class="border rounded-md p-2 pl-10 w-full focus:outline-none focus:ring-2" 
+                           style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main);">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" style="color: var(--color-text-dim);" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <button id="search-clear-btn" class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 hidden" onclick="clearSearch()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Navigation & Tools Wrapper -->
+                <div class="flex items-center flex-shrink-0">
+                    
+                    <!-- ZONE 2: Navigation Group -->
+                    <div id="nav-group" class="flex items-center">
+                        <button id="prev-chapter-btn" onclick="goToPrevChapter()" class="p-2 rounded-full hover:bg-orange-500 transition-all mr-2" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+                        
+                        <label for="chapter-select" class="mr-2 text-sm md:text-base" style="color: var(--color-text-dim);">Chapter:</label>
+                        <select id="chapter-select" class="border rounded-md p-2 focus:outline-none focus:ring-2" style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main);"></select>
+                        <button onclick="openChapterInfo()" class="ml-2 p-2 rounded-full text-blue-600 hover:bg-blue-100 transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button>
+
+                        <label for="verse-select" class="ml-4 mr-2 text-sm md:text-base" style="color: var(--color-text-dim);">Verse:</label>
+                        <button id="prev-verse-btn" onclick="goToPrevVerse()" class="p-2 rounded-full hover:bg-orange-500 transition-all" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+                        <select id="verse-select" class="border rounded-md p-2 focus:outline-none focus:ring-2" style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main);"></select>
+                        <button id="next-verse-btn" onclick="goToNextVerse()" class="p-2 rounded-full hover:bg-orange-500 transition-all ml-1" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                        <button id="next-chapter-btn" onclick="goToNextChapter()" class="p-2 rounded-full hover:bg-orange-500 transition-all ml-2" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                    </div>
+
+                    <!-- ZONE 3: Tools Group -->
+                    <div id="tools-group" class="flex items-center ml-4 border-l pl-4 gap-2" style="border-color: var(--color-border-main);">
+                        <label class="relative inline-flex items-center cursor-pointer mr-2">
+                            <input type="checkbox" id="autoplay-toggle" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:bg-orange-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                            <span class="ml-3 text-sm font-semibold hidden md:block" style="color: var(--color-text-dim);">Auto-Play</span>
+                        </label>
+                        <!-- Tool Icons -->
+                        <button id="stats-btn" onclick="openStatsModal()" class="p-2 rounded-full hover:bg-green-500 transition-all" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0h6m6 0v-6a2 2 0 00-2-2h-2a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2z"></path></svg></button>
+                        <button id="glossary-btn" onclick="openGlossaryModal()" class="p-2 rounded-full hover:bg-purple-500 transition-all" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></button>
+                        <button onclick="openDictionaryModal()" class="p-2 rounded-full hover:bg-teal-600 transition-all text-teal-600 dark:text-teal-400 hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg></button>
+                        <button onclick="openReferenceModal()" class="p-2 rounded-full hover:bg-purple-600 transition-all text-purple-600 dark:text-purple-400 hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg></button>
+                        <button onclick="openArchModal()" class="p-2 rounded-full hover:bg-cyan-600 transition-all" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button>
+                        <button id="settings-btn" onclick="openSettingsModal()" class="p-2 rounded-full hover:bg-blue-500 transition-all" style="background-color: var(--color-bg-card); color: var(--color-text-main);"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===========================================================================================
+         PART 1: MAIN VIEWS
+    ============================================================================================ -->
+
+    <!-- View A: Verse Cards -->
+    <main id="verse-container" class="container mx-auto p-4 md:p-8">
+        <!-- Verse cards will be loaded here via JS -->
+    </main>
+
+    <!-- View B: Search Results -->
+    <main id="search-results-container" class="container mx-auto p-4 md:p-8 hidden">
+        <div class="flex justify-between items-center mb-6">
+            <h2 id="search-results-title" class="text-2xl font-bold" style="color: var(--color-text-header);">Search Results</h2>
+            <button onclick="clearSearch()" class="flex items-center hover:text-white px-3 py-1 rounded-md transition" style="color: var(--color-text-dim); background-color: var(--color-bg-card);">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-4 h-4 mr-1">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+                Close
+            </button>
+        </div>
+        <div id="search-results-list" class="space-y-4">
+            <!-- Search results injected here -->
+        </div>
+    </main>
+
+    <!-- ===========================================================================================
+         PART 2: GLOBAL UTILITIES
+    ============================================================================================ -->
+
+    <!-- Global Full-Screen Loader -->
+    <div id="loader" class="hidden fixed inset-0 bg-opacity-75 flex items-center justify-center z-[70]" style="background-color: var(--color-bg-main); opacity: 0.75;">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Hidden Global Audio Player -->
+    <audio id="global-audio-player"></audio>
+
+    <!-- ===========================================================================================
+         PART 3: APP UTILITY MODALS
+    ============================================================================================ -->
+
+    <!-- AI Chat Modal -->
+    <div id="ai-chat-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeAiChat()">
+        <div id="ai-chat-modal-box" class="w-full max-w-2xl rounded-xl shadow-2xl p-6 overflow-y-auto modal-box opacity-0 scale-95" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="ai-chat-title" class="text-xl font-bold" style="color: var(--color-text-header);">Ask the Gita Guide</h3>
+                <button onclick="closeAiChat()" class="p-1 rounded-full hover:text-white transition-all" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Context -->
+            <div class="mb-4">
+                <p class="font-semibold" style="color: var(--color-text-dim);">About Verse:</p>
+                <div id="ai-chat-context" class="text-sm iast p-3 rounded-md max-h-32 overflow-y-auto" style="background-color: var(--color-bg-input); border: 1px solid var(--color-border-main);"></div>
+                <input type="hidden" id="ai-chat-verse-full-context">
+            </div>
+            
+            <!-- User Input -->
+            <div class="mb-4">
+                <label for="ai-chat-query" class="font-semibold" style="color: var(--color-text-dim);">Your Question:</label>
+                <div class="flex gap-2 mt-1">
+                    <input type="text" id="ai-chat-query" placeholder="e.g., What is the deeper meaning?" 
+                           class="flex-grow border rounded-md p-2 focus:outline-none focus:ring-2"
+                           style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); ring-color: var(--color-text-accent);">
+                    <button id="ai-chat-submit-btn" onclick="handleAiChatSubmit()" class="text-white font-semibold px-4 py-2 rounded-md transition-all flex items-center justify-center" style="background-color: #ea580c; opacity: 1;">
+                        Ask
+                    </button>
+                </div>
+            </div>
+            
+            <!-- AI Response -->
+            <div>
+                <p class="font-semibold" style="color: var(--color-text-dim);">Gita Guide's Answer:</p>
+                <div id="ai-chat-loader" class="hidden mt-4">
+                    <div class="flex items-center gap-2" style="color: var(--color-text-dim);">
+                        <div class="loader" style="width:24px; height:24px; border-width: 3px;"></div>
+                        Thinking...
+                    </div>
+                </div>
+                <div id="ai-chat-response" class="mt-2 p-3 rounded-md border min-h-[50px]" style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main);">
+                    Ask a question to receive an answer.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeSettingsModal()">
+        <div id="settings-modal-box" class="w-full max-w-lg rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold" style="color: var(--color-text-header);">Settings</h3>
+                <button onclick="closeSettingsModal()" class="p-1 rounded-full hover:text-white transition-all" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <!-- Theme Mode -->
+            <div class="mb-6">
+                <label class="font-semibold block mb-2" style="color: var(--color-text-dim);">Theme Mode</label>
+                <div class="flex items-center" onclick="event.stopPropagation()">
+                    <span class="text-sm mr-3" style="color: var(--color-text-dim);">Light</span>
+                    <label for="theme-toggle" class="flex items-center cursor-pointer">
+                        <div class="relative">
+                            <input type="checkbox" id="theme-toggle" class="sr-only" onchange="toggleThemeMode(event)">
+                            <div class="toggle-bg block w-11 h-6 rounded-full" style="background-color: var(--color-bg-input); border: 1px solid var(--color-border-main);"></div>
+                        </div>
+                    </label>
+                    <span class="text-sm ml-3" style="color: var(--color-text-dim);">Dark</span>
+                </div>
+            </div>
+
+            <!-- Theme Color Grid -->
+            <div class="mb-6">
+                <label class="font-semibold block mb-3" style="color: var(--color-text-dim);">Theme Color</label>
+                <div id="theme-picker-grid" class="grid grid-cols-10 gap-3">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            
+            <!-- API Key -->
+            <div class="mb-4">
+                <label for="api-key-input" class="font-semibold block mb-2" style="color: var(--color-text-dim);">Gemini API Key</label>
+                <p class="text-sm mb-2" style="color: var(--color-text-dim);">Paste your API key from Google AI Studio.</p>
+                <input type="password" id="api-key-input" placeholder="Enter your API key" 
+                       class="w-full border rounded-md p-2 focus:outline-none focus:ring-2"
+                       style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); ring-color: var(--color-text-accent);">
+                <p id="api-key-status" class="text-sm mt-2" style="color: var(--color-text-dim);"></p>
+            </div>
+            
+            <div class="flex justify-end">
+                <button onclick="saveSettings()" class="text-white font-semibold px-5 py-2 rounded-md transition-all flex items-center justify-center" style="background-color: #2563eb; opacity: 1;">
+                    Save Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===========================================================================================
+         PART 4: KNOWLEDGE BASE MODALS
+    ============================================================================================ -->
+
+    <!-- Statistics Modal -->
+    <div id="stats-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeStatsModal()">
+        <div id="stats-modal-box" class="w-full max-w-4xl rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            
+            <div class="flex justify-between items-center mb-4 flex-shrink-0">
+                <h3 id="stats-modal-title" class="text-xl font-bold" style="color: var(--color-text-header);">Gita Statistics</h3>
+                <div class="flex items-center gap-3">
+                    <button id="stats-toggle-btn" onclick="toggleConcordanceMode()" class="text-xs font-bold px-3 py-1 rounded border uppercase tracking-wider transition-all hover:bg-opacity-10" style="color: var(--color-text-accent); border-color: var(--color-text-accent);">View Word Index</button>
+                    <button onclick="closeStatsModal()" class="p-1 rounded-full hover:text-white transition-all" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Dashboard View -->
+            <div id="stats-dashboard-view" class="overflow-y-auto flex-grow pr-2">
+                <!-- Summary Cards -->
+                <div class="mb-6 grid grid-cols-2 gap-4">
+                    <div class="p-4 rounded-lg" style="background-color: var(--color-bg-input);">
+                        <div class="text-sm font-semibold uppercase" style="color: var(--color-text-dim);">Total Chapters</div>
+                        <div id="stats-total-chapters" class="text-3xl font-bold" style="color: var(--color-text-accent);">...</div>
+                    </div>
+                    <div class="p-4 rounded-lg" style="background-color: var(--color-bg-input);">
+                        <div class="text-sm font-semibold uppercase" style="color: var(--color-text-dim);">Total Verses</div>
+                        <div id="stats-total-verses" class="text-3xl font-bold" style="color: var(--color-text-accent);">...</div>
+                    </div>
+                </div>
+
+                <!-- Token Analysis -->
+                <div>
+                    <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Sanskrit Token Analysis</h4>
+                    <div class="grid grid-cols-3 gap-4 mb-2">
+                        <div class="p-4 rounded-lg text-center border" style="background-color: var(--color-bg-input); border-color: var(--color-border-main);">
+                            <div class="text-xs uppercase font-bold mb-1" style="color: var(--color-text-dim);">Total Tokens</div>
+                            <div id="stats-total-tokens" class="text-2xl font-bold" style="color: var(--color-text-accent);">...</div>
+                        </div>
+                        <div class="p-4 rounded-lg text-center border" style="background-color: var(--color-bg-input); border-color: var(--color-border-main);">
+                            <div class="text-xs uppercase font-bold mb-1" style="color: var(--color-text-dim);">Unique Tokens</div>
+                            <div id="stats-unique-tokens" class="text-2xl font-bold" style="color: var(--color-text-link);">...</div>
+                        </div>
+                        <div class="p-4 rounded-lg text-center border" style="background-color: var(--color-bg-input); border-color: var(--color-border-main);">
+                            <div class="text-xs uppercase font-bold mb-1" style="color: var(--color-text-dim);">Avg/Verse</div>
+                            <div id="stats-avg-tokens" class="text-2xl font-bold" style="color: var(--color-text-header);">...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Lists Tables -->
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Top 500 Frequent</h4>
+                        <div class="h-[500px] overflow-y-auto border rounded-lg" style="border-color: var(--color-border-main);">
+                            <table class="w-full text-sm text-left">
+                                <thead style="background-color: var(--color-bg-input); color: var(--color-text-dim);">
+                                    <tr><th class="p-2 pl-4">Word</th><th class="p-2">Count</th><th class="p-2 text-right">Action</th></tr>
+                                </thead>
+                                <tbody id="stats-top-words-body" style="color: var(--color-text-main);"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Rare Gems (Longest)</h4>
+                        <div class="h-[500px] overflow-y-auto border rounded-lg" style="border-color: var(--color-border-main);">
+                            <table class="w-full text-sm text-left">
+                                <thead style="background-color: var(--color-bg-input); color: var(--color-text-dim);">
+                                    <tr><th class="p-2 pl-4">Word</th><th class="p-2">Length</th><th class="p-2 text-right">Action</th></tr>
+                                </thead>
+                                <tbody id="stats-rare-words-body" style="color: var(--color-text-main);"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <h4 class="font-semibold block mb-2" style="color: var(--color-text-dim);">Verses per Chapter</h4>
+                    <div id="stats-verse-grid" class="grid grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Concordance View -->
+            <div id="stats-concordance-view" class="hidden overflow-hidden flex-col h-full">
+                <div class="mb-4">
+                    <input type="text" id="concordance-search" placeholder="Filter words..." onkeyup="filterConcordance(this.value)"
+                           class="w-full border rounded-md p-2 focus:outline-none focus:ring-2 devanagari-placeholder"
+                           style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); font-family: 'Tiro Devanagari Sanskrit', serif;">
+                </div>
+                <div id="concordance-list" class="overflow-y-auto flex-grow grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2 pr-2 content-start"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dictionary Modal -->
+    <div id="dict-modal" class="hidden fixed inset-0 z-[70] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeDictionaryModal()">
+        <div id="dict-modal-box" class="w-full max-w-2xl rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95 flex flex-col max-h-[85vh]" style="background-color: var(--color-bg-modal);" onclick="event.stopPropagation()">
+            
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold" style="color: var(--color-text-header);">Sanskrit Dictionary</h3>
+                
+                <select id="dict-source-select" class="ml-4 p-1 rounded border text-sm focus:outline-none" 
+                        style="background-color: var(--color-bg-input); color: var(--color-text-main); border-color: var(--color-border-main);">
+                    <option value="mw">Monier-Williams (Sans-Eng)</option>
+                    <option value="apte">Apte (Sans-Eng)</option>
+                    <option value="aptehindi">Apte (Sans-Hindi)</option>
+                    <option value="mwe">MW English (Eng-Sans)</option>
+                </select>
+
+                <button onclick="closeDictionaryModal()" class="ml-auto p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <div class="relative">
+                    <input type="text" id="dict-search-input" placeholder="Enter Sanskrit Word (e.g. योग, धर्म)..." 
+                           class="w-full border rounded-lg p-3 pr-12 text-lg focus:outline-none focus:ring-2 focus:ring-teal-500 devanagari"
+                           style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main);">
+                    <button onclick="handleDictSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-teal-600 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                </div>
+                <p class="text-xs mt-2 text-gray-500">Note: Search is case-sensitive. Please use Devanagari.</p>
+            </div>
+
+            <div id="dict-results" class="flex-grow overflow-y-auto p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                <div class="text-center text-gray-400 mt-10 italic">Results will appear here.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Glossary Modal -->
+    <div id="glossary-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeGlossaryModal()">
+        <div id="glossary-modal-box" class="w-full max-w-6xl rounded-xl shadow-2xl p-6 modal-box opacity-0 scale-95 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 flex-shrink-0 gap-4">
+                <h3 class="text-xl font-bold whitespace-nowrap" style="color: var(--color-text-header);">Sanskrit Epithets</h3>
+                <input type="text" id="epithet-search-input" placeholder="Filter by meaning (e.g., 'wealth', 'hair', 'sleep')..." 
+                       onkeyup="filterGlossary(this.value)"
+                       class="border rounded-md p-2 w-full md:w-1/2 focus:outline-none focus:ring-2"
+                       style="background-color: var(--color-bg-input); border-color: var(--color-border-main); color: var(--color-text-main); ring-color: var(--color-text-accent);">
+                <button onclick="closeGlossaryModal()" class="p-1 rounded-full hover:text-white transition-all self-end md:self-center" style="color: var(--color-text-dim); background-color: var(--color-bg-hover);">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="overflow-y-auto flex-grow pr-2">
+                <div id="epithet-grid-container" class="epithet-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grammar Lab Modal -->
+    <div id="grammar-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop" onclick="closeGrammarModal()">
+        <div class="w-full max-w-6xl rounded-xl shadow-2xl bg-white dark:bg-gray-900 overflow-hidden flex flex-col md:flex-row h-[85vh]" onclick="event.stopPropagation()">
+            
+            <!-- Left Side: Controls & Text -->
+            <div class="w-full md:w-2/5 p-6 flex flex-col border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-orange-600">Grammar Lab <span class="text-sm text-gray-400">1.1</span></h3>
+                    <button onclick="closeGrammarModal()" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div class="mb-6 border-b border-gray-200 dark:border-gray-700 pb-3">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Grammar Modules</h4>
+                    <div class="flex flex-wrap gap-2 text-sm">
+                        <button onclick="setGrammarMode('definitions')" class="px-2 py-1 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition">Definitions (संज्ञा)</button>
+                        <button onclick="openPadacchedaView()" class="px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 hover:bg-blue-200 transition">Padaccheda</button>
+                        <button onclick="setGrammarMode('declension')" class="px-2 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 hover:bg-green-200 transition">Declension</button>
+                        <button onclick="setGrammarMode('conjugation')" class="px-2 py-1 rounded-full bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 hover:bg-red-200 transition">Conjugation (Ganas)</button>
+                        <button onclick="setGrammarMode('sandhi')" class="px-2 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 hover:bg-yellow-200 transition">Sandhi</button>
+                        <button onclick="setGrammarMode('karak')" class="px-2 py-1 rounded-full bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 hover:bg-purple-200 transition">Kārak (Vibhakti)</button>
+                        <button onclick="setGrammarMode('pratyaya')" class="px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 hover:bg-orange-200 transition">Pratyayas</button>
+                        <button onclick="setGrammarMode('samas')" class="px-2 py-1 rounded-full bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 hover:bg-teal-200 transition">Samās</button>
+                    </div>
+                </div>
+
+                <div id="grammar-chips" class="flex flex-wrap gap-2"></div>
+                <div id="grammar-details" class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 flex-grow">
+                    <p class="text-gray-500 italic mt-10 text-center">Click a word above to analyze.</p>
+                </div>
+            </div>
+
+            <!-- Right Side: Visual Reference -->
+            <div class="w-full md:w-3/5 bg-black flex flex-col items-center justify-center relative p-4" style="min-height: 400px;">
+                <h4 class="absolute top-4 left-4 text-xs font-bold text-gray-500 uppercase tracking-wider z-10">Visual Reference</h4>
+                
+                <div id="grammar-media-image" class="w-full h-full flex items-center justify-center">
+                    <img id="grammar-ref-image" src="" class="max-h-full max-w-full object-contain shadow-xl rounded border border-gray-700">
+                </div>
+
+                <div id="grammar-media-video" class="hidden w-full h-full items-center justify-center">
+                    <iframe id="grammar-ref-video" class="w-full h-full rounded shadow-xl border border-gray-700" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+                <button id="grammar-video-toggle" class="hidden absolute bottom-6 right-6 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-2 transition-transform transform hover:scale-105" onclick="toggleGrammarVideo()">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Watch Video</span>
+                </button>
+            </div>
+        </div>
+    </div>    
+
+    <!-- Chapter Info Modal -->
+    <div id="chapter-info-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop opacity-0" onclick="closeChapterInfo()">
+        <div id="chapter-info-box" class="w-full max-w-3xl rounded-xl shadow-2xl bg-white dark:bg-gray-900 overflow-hidden flex flex-col max-h-[90vh] transform scale-95 transition-all duration-300" onclick="event.stopPropagation()">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-start bg-gray-50 dark:bg-gray-800">
+                <div>
+                    <h3 class="text-sm font-bold text-orange-600 uppercase tracking-wider mb-1">Chapter <span id="ci-number"></span></h3>
+                    <h2 id="ci-title" class="text-2xl font-bold text-gray-900 dark:text-white leading-tight"></h2>
+                    <p id="ci-translation" class="text-lg text-gray-600 dark:text-gray-300 mt-1 font-medium"></p>
+                </div>
+                <button onclick="closeChapterInfo()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto">
+                <div class="mb-6 bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg border border-blue-100 dark:border-blue-800">
+                    <h4 class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase mb-1">Meaning</h4>
+                    <p id="ci-meaning" class="text-gray-800 dark:text-gray-200 italic"></p>
+                </div>
+
+                <div class="mb-8">
+                    <h4 class="flex items-center text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3 border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <span class="mr-2">🇬🇧</span> Summary (English)
+                    </h4>
+                    <p id="ci-summary-en" class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <div>
+                    <h4 class="flex items-center text-sm font-bold text-gray-500 dark:text-gray-400 uppercase mb-3 border-b border-gray-200 dark:border-gray-700 pb-2">
+                        <span class="mr-2">🇮🇳</span> सारांश (Hindi)
+                    </h4>
+                    <p id="ci-summary-hi" class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line devanagari text-base"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reference Modal -->
+    <div id="reference-modal" class="hidden fixed inset-0 z-[70] p-4 flex items-center justify-center bg-black bg-opacity-70 backdrop-blur-sm opacity-0 transition-opacity duration-300" onclick="closeReferenceModal()">
+        <div id="reference-modal-box" class="bg-white dark:bg-gray-800 w-full max-w-7xl h-[90vh] rounded-xl shadow-2xl flex flex-col transform scale-95 transition-transform duration-300 border border-gray-200 dark:border-gray-700" onclick="event.stopPropagation()">
+            
+            <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 rounded-t-xl">
+                <h2 class="text-xl font-bold text-purple-700 dark:text-purple-400 flex items-center gap-2">
+                    <span>ॐ</span> Sanskrit Reference
+                </h2>
+                <button onclick="closeReferenceModal()" class="text-gray-500 hover:text-red-500 transition-colors p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row gap-4">
+                <div class="flex gap-2 overflow-x-auto">
+                    <button onclick="filterGrammar('all')" id="tab-all" class="px-4 py-2 rounded-lg text-sm font-medium bg-purple-600 text-white shadow">All</button>
+                    <button onclick="filterGrammar('upasarga')" id="tab-upasarga" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Upasargas</button>
+                    <button onclick="filterGrammar('avyaya')" id="tab-avyaya" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Avyayas</button>
+                    <button onclick="filterGrammar('roots')" id="tab-roots" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Roots</button>
+                    <button onclick="filterGrammar('prakriya')" id="tab-prakriya" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Derivations</button>
+                    <button onclick="filterGrammar('vocab')" id="tab-vocab" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700">Vocabulary</button>
+                </div>
+                <input type="text" id="grammar-search" placeholder="Search..." class="flex-grow p-2 rounded border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100">
+            </div>
+
+            <div id="grammar-content" class="flex-1 overflow-y-auto p-4 bg-gray-50 dark:bg-gray-900 w-full"></div>
+        </div>
+    </div>
+<!-- Tooltip Container -->
+<div id="epithet-tooltip" class="fixed z-[100] hidden opacity-0 transition-opacity duration-200 bg-gray-900 text-white p-2 rounded shadow-lg pointer-events-none max-w-xs text-sm"></div>
+    <!-- ===========================================================================================
+         PART 5: SCRIPTS
+         Loading sequence: Core Data -> Grammar Data -> Logic -> Main App
+    ============================================================================================ -->
+
+    <!-- 1. CORE DATA FILES -->
+    <script src="data/gita-db.js" defer></script>
+    <script src="data/epithets.js" defer></script>
+    <script src="data/chapter-1.js" defer></script>
+    <script src="data/chapter-2.js" defer></script>
+    <script src="data/chapter-3.js" defer></script>
+    <script src="data/chapter-4.js" defer></script>
+    <script src="data/chapter-5.js" defer></script>
+    <script src="data/chapter-6.js" defer></script>
+    <script src="data/chapter-7.js" defer></script>
+    <script src="data/chapter-8.js" defer></script>
+    <script src="data/chapter-9.js" defer></script>
+    <script src="data/chapter-10.js" defer></script>
+    <script src="data/chapter-11.js" defer></script>
+    <script src="data/chapter-12.js" defer></script>
+    <script src="data/chapter-13.js" defer></script>
+    <script src="data/chapter-14.js" defer></script>
+    <script src="data/chapter-15.js" defer></script>
+    <script src="data/chapter-16.js" defer></script>
+    <script src="data/chapter-17.js" defer></script>
+    <script src="data/chapter-18.js" defer></script>
+    <script src="data/verse-text.js" defer></script>
+    <script src="data/verse-translations.js"></script>
+    <script src="data/verse-commentaries.js"></script>
+    <script src="data/chapter-info.js" defer></script>
+    <script src="data/glossary-en.js" defer></script>
+    <script src="data/glossary-hi.js" defer></script>
+    <script src="data/glossary-db.js"></script>
+
+    <!-- 2. GRAMMAR DATA -->
+    <script src="data/grammar-db.js"></script>
+    <script src="data/grammar/db-avyayas.js"></script>
+    <script src="data/grammar/db-sutras.js" defer></script>
+    <script src="data/grammar/db-roots.js" defer></script>
+    <script src="data/grammar/db-prakriya.js"></script>
+    <script src="data/grammar/db-root-list.js" defer></script>
+    <script src="data/grammar/db-noun-forms.js" defer></script>
+    <script src="data/grammar/db-verb-forms-active.js" defer></script>
+    <script src="data/grammar/db-verb-forms-passive.js" defer></script>
+    <script src="data/grammar/db-pratyahara.js" defer></script>
+    <script src="data/grammar/db-derivation.js" defer></script>
+    <script src="data/grammar/db-vocabulary.js"></script>
+
+    <!-- 3. APPLICATION LOGIC & MANAGERS -->
+    <script src="js/grammar-manager.js"></script>
+    <script src="js/lexicon-manager.js"></script>
+    <script src="js/script.js"></script> <!-- Legacy Script -->
+    
+    <script src="js/themes.js" defer></script>
+    <script src="js/globals.js"></script>
+    <script src="js/theme-manager.js"></script>
+    <script src="js/navigation-manager.js"></script>
+    <script src="js/ai-guide.js"></script>
+    <script src="js/content-builder.js"></script>
+    <script src="js/search-epithets.js"></script>
+    <script src="js/audio-player.js"></script>
+    <script src="js/stats-manager.js"></script>
+    <script src="js/chapter-info-view.js"></script>
+
+    <!-- 4. MAIN ENTRY POINT -->
+    <script src="js/app.js" defer></script>
+
+</body>
+</html>

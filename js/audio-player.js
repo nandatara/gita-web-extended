@@ -1,5 +1,8 @@
 // --- AUDIO PLAYER LOGIC (With Smart Scrolling) ---
-
+// const AUDIO_BASE_URL = "https://cozy-sorbet-09ae9e.netlify.app";
+// Added the AUDIO_BASE_URL when audio was separated to a new project in line 2 above on Netlify at 12 pm on Dec 21, 2025
+const AUDIO_BASE_URL = window.RUNTIME_CONFIG?.AUDIO_BASE_URL ?? "";
+// Changed on Dec 21, 2025 at 2:05 pm. If need to revert Uncomment Line 2
 let isAutoPlay = false;
 let currentVerseForAudio = null; 
 let currentButton = null;
@@ -71,7 +74,13 @@ function playSanskritAudio(button, verseNum) {
         const chapterFolder = `c${chapter}`;
         const verseFile = `${chapter}_${verse}.m4a`;
         
-        const audioUrl = `./audio/${recitationSet}/${chapterFolder}/${verseFile}`;
+//        const audioUrl = `./audio/${recitationSet}/${chapterFolder}/${verseFile}`;
+//          const audioUrl = `${AUDIO_BASE_URL}/audio/${recitationSet}/${chapterFolder}/${verseFile}`;
+// Changed url on Dec 21, 2025 for separating audio to a new project in netlify at 12 pm
+          const audioUrl = AUDIO_BASE_URL
+  ? `${AUDIO_BASE_URL}/audio/${recitationSet}/${chapterFolder}/${verseFile}`
+  : `./audio/${recitationSet}/${chapterFolder}/${verseFile}`;
+// Modified on Dec 21, 2025 for toggle beween local and Network at 2:09 pm
         
         player.src = audioUrl;
         player.load();

@@ -8,12 +8,16 @@ const lexiconCache = {
     aptehindi: {} // NEW
 };
 
+const DATA_BASE = (window.RUNTIME_CONFIG?.DATA_BASE_URL || './data').replace(/\/$/, '');
+
+
 const LEXICON_PATHS = {
-    mw: 'data/lexicon/mw/',
-    apte: 'data/lexicon/apte/',
-    mwe: 'data/lexicon/mwe/', // NEW
-    aptehindi: 'data/lexicon/aptehindi/'
+    mw: `${DATA_BASE}/lexicon/mw/`,
+    apte: `${DATA_BASE}/lexicon/apte/`,
+    mwe: `${DATA_BASE}/lexicon/mwe/`,
+    aptehindi: `${DATA_BASE}/lexicon/aptehindi/`
 };
+
 
 /**
  * Looks up a word in the specified dictionary.

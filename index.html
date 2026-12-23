@@ -617,7 +617,7 @@
     <div id="grammar-modal" class="hidden fixed inset-0 z-[60] p-4 flex items-center justify-center bg-gray-900 bg-opacity-75 modal-backdrop" onclick="closeGrammarModal()">
         <div class="w-full max-w-6xl rounded-xl shadow-2xl bg-white dark:bg-gray-900 overflow-hidden flex flex-col md:flex-row h-[85vh]" onclick="event.stopPropagation()">
             
-            <div class="w-full md:w-2/5 p-6 flex flex-col border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
+            <div id="grammar-left" class="w-full md:w-2/5 p-6 flex flex-col border-r border-gray-200 dark:border-gray-700 overflow-y-auto">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="text-2xl font-bold text-orange-600">
                         Grammar Lab 
@@ -641,14 +641,15 @@
                     </div>
                 </div>
 
-                <div id="grammar-chips" class="flex flex-wrap gap-2">
+                <div id="grammar-subhead" class="mb-3 text-xs font-bold text-gray-400 uppercase tracking-wider"></div>
+                <div id="grammar-chips" class="flex flex-wrap gap-2 mb-4">
                 </div>
                 <div id="grammar-details" class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 flex-grow">
                     <p class="text-gray-500 italic mt-10 text-center">Click a word above to analyze.</p>
                 </div>
             </div>
 
-            <div class="w-full md:w-3/5 bg-black flex flex-col items-center justify-center relative p-4" style="min-height: 400px;">
+            <div id="grammar-right" class="w-full md:w-3/5 bg-black flex flex-col items-center justify-center relative p-4" style="min-height: 400px;">
                 <h4 class="absolute top-4 left-4 text-xs font-bold text-gray-500 uppercase tracking-wider z-10">Visual Reference</h4>
                 
                 <div id="grammar-media-image" class="w-full h-full flex items-center justify-center">
@@ -899,7 +900,7 @@
 <script src="js/data-loader.js" defer></script>
 
 
-<script src="js/grammar-manager.js" defer></script>
+<script src="js/grammar-lab.js" defer></script>
 <script src="js/lexicon-manager.js" defer></script> 
 <script src="js/script.js" defer></script>
 <script src="js/themes.js" defer></script> <!-- Contains the THEMES database -->

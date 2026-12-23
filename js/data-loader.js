@@ -29,18 +29,7 @@ const DATA_FILES = [
   // Grammar base
   "grammar-db.js",
 
-  // Grammar sub-databases (padaccheda-critical)
-  "grammar/db-avyayas.js",
-  "grammar/db-pratyahara.js",
-  "grammar/db-sutras.js",
-  "grammar/db-roots.js",
-  "grammar/db-root-list.js",
-  "grammar/db-noun-forms.js",
-  "grammar/db-verb-forms-active.js",
-  "grammar/db-verb-forms-passive.js",
-  "grammar/db-prakriya.js",
-  "grammar/db-derivation.js",
-  "grammar/db-vocabulary.js",
+  // The grammar tables (data/grammar/*.js, about 160 MB) are loaded by js/grammar-lab.js when a module needs them.
 
   // Chapters last
   "chapter-1.js",

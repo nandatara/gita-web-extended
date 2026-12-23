@@ -118,96 +118,9 @@ function renderDerivation(wordForm) {
  * @param {string} category - e.g., 'conjugation', 'sandhi', 'definitions'
  */
 
-function openPadacchedaView(verseNum) {
-  const verseKey = verseNum || document.getElementById('verse-select')?.value;
+// openPadacchedaView, setGrammarMode, openGrammarModal and closeGrammarModal now live in js/grammar-lab.js
 
-  if (!verseKey) {
-    console.error("Padaccheda: verseKey missing");
-    return;
-  }
-
-  // This sets currentGrammarData = GRAMMAR_DB[verseKey]
-  openGrammarModal(verseKey);
-
-  // IMPORTANT: In module-active mode openGrammarModal won't call these,
-  // so padaccheda must force the layout + chips render.
-  if (typeof setupStandardLayout === "function") setupStandardLayout();
-  if (typeof updateChipView === "function") updateChipView();
-}
-
-
-function setGrammarMode(category) {
-    // 1. Get current verse from dropdowns
-    const chapterVal = document.getElementById('chapter-select').value;
-    const verseVal = document.getElementById('verse-select').value;
-    const verseKey = `${chapterVal}:${verseVal}`;
-
-    // 2. Call the manager's router function
-    if (typeof openGrammarModule === 'function') {
-        openGrammarModule(verseKey, category);
-    } else {
-        console.error("Grammar Manager not loaded. Cannot route module.");
-    }
-}
-
-// --- RESTORED GRAMMAR LAB LOGIC (Fixes Infinite Loop) ---
-// --- STABLE GRAMMAR LAB OPENER (Fixes Timing/State Conflict) ---
-// --- STABLE GRAMMAR LAB OPENER (Final Fix for Padaccheda) ---
-function openGrammarModal() {
-    const modal = document.getElementById('grammar-modal');
-    if (!modal) return;
-
-    // 1. Get current verse state (e.g., "1:1")
-    const verseKey = document.getElementById('chapter-select').value + ':' + document.getElementById('verse-select').value;
-    
-    // 2. Load the data for the current verse (CRUCIAL STEP)
-    // This assumes GRAMMAR_DB is loaded and visible.
-    currentGrammarData = (typeof GRAMMAR_DB !== 'undefined') ? GRAMMAR_DB[verseKey] : null;
-
-    // 3. Show the Modal (UI)
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    setTimeout(() => {
-        modal.classList.remove('opacity-0');
-        const box = modal.querySelector('div'); 
-        if (box) {
-            box.classList.remove('scale-95');
-            box.classList.add('scale-100');
-        }
-    }, 10);
-
-    // 4. Force Reset to Padaccheda View
-    // This is the core logic that was failing to run correctly.
-    if (typeof resetToVerseView === 'function') {
-        resetToVerseView(verseKey);
-    }
-    
-    // 5. Final Display Draw (Ensures chips are visible)
-    if (typeof updateChipView === 'function') {
-        updateChipView(); 
-    }
-}
-// Keep closeGrammarModal() and other helper functions as they were.
-function closeGrammarModal() {
-    const modal = document.getElementById('grammar-modal');
-    if (!modal) return;
-
-    modal.classList.add('opacity-0');
-    const box = modal.querySelector('div');
-    if (box) {
-        box.classList.remove('scale-100');
-        box.classList.add('scale-95');
-    }
-    
-    setTimeout(() => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        
-        // Stop video if playing
-        const iframe = document.getElementById('grammar-ref-video');
-        if(iframe) iframe.src = "";
-    }, 300);
-}// --- GRAMMAR & DERIVATION LOGIC ---
+// --- GRAMMAR & DERIVATION LOGIC ---
 
 // 1. GLOBAL VARS
 

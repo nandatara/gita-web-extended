@@ -161,6 +161,20 @@ const KIND = { noun: ['Noun (सुबन्त)', 'green'], pronoun: ['Pronoun 
     avyaya: ['Indeclinable (अव्यय)', 'gray'], krt: ['Kṛdanta (कृदन्त)', 'orange'], verbpart: ['Verbal form', 'orange'] };
 const sutraLink = id => /^\d+\.\d+\.\d+$/.test(id)
     ? `<a href="${COMMENTARY_URL}${id.split('.').map((n, k) => (k === 2 ? n.padStart(3, '0') : n)).join('')}.html" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline">${id}</a>` : glEsc(id);
+/** Devanagari → SLP1 (for links when a word has no stored SLP1) */
+function devaToSlpGL(w) {
+    const V = { 'अ': 'a', 'आ': 'A', 'इ': 'i', 'ई': 'I', 'उ': 'u', 'ऊ': 'U', 'ऋ': 'f', 'ॠ': 'F', 'ए': 'e', 'ऐ': 'E', 'ओ': 'o', 'औ': 'O' };
+    const M = { 'ा': 'A', 'ि': 'i', 'ी': 'I', 'ु': 'u', 'ू': 'U', 'ृ': 'f', 'ॄ': 'F', 'े': 'e', 'ै': 'E', 'ो': 'o', 'ौ': 'O' };
+    const C = 'कkखKगgघGङNचcछCजjझJञYटwठWडqढQणRतtथTदdधDनnपpफPबbभBमmयyरrलlवvशSषzसshh'.match(/../g).reduce((o, p) => (o[p[0]] = p[1], o), {});
+    let o = '';
+    for (let i = 0; i < w.length; i++) {
+        const ch = w[i];
+        if (V[ch]) o += V[ch];
+        else if (C[ch]) { o += C[ch]; const nx = w[i + 1]; if (nx === '्') i++; else if (M[nx]) { o += M[nx]; i++; } else o += 'a'; }
+        else if (ch === 'ं') o += 'M'; else if (ch === 'ः') o += 'H';
+    }
+    return o.replace(/M$/, 'm');
+}
 const slpToIastGL = s => [...s].map(c => ({ A: 'ā', I: 'ī', U: 'ū', f: 'ṛ', F: 'ṝ', x: 'ḷ', E: 'ai', O: 'au', K: 'kh', G: 'gh', N: 'ṅ', C: 'ch', J: 'jh', Y: 'ñ', w: 'ṭ', W: 'ṭh',
     q: 'ḍ', Q: 'ḍh', R: 'ṇ', T: 'th', D: 'dh', P: 'ph', B: 'bh', S: 'ś', z: 'ṣ', M: 'ṃ', H: 'ḥ' }[c] ?? c)).join('');
 
@@ -206,7 +220,7 @@ function showWordDetails(word, deva, a) {
         </div>
         ${more}
         ${parses.length ? parses.map(p => parseCard(p, a)).join('') : `<p class="text-gray-500 italic">The word could not be analysed automatically.
-            <a class="text-orange-600 hover:underline" href="${SKD_URL}#w=${encodeURIComponent(a.slp || word)}" target="_blank" rel="noopener">Try the Sanskrit Dictionary ↗</a></p>`}`;
+            <a class="text-orange-600 hover:underline" href="${SKD_URL}#w=${encodeURIComponent(a.slp || devaToSlpGL(deva || a.sanskrit || ''))}" target="_blank" rel="noopener">Try the Sanskrit Dictionary ↗</a></p>`}`;
 }
 
 /* ---------------- reference modules ---------------- */

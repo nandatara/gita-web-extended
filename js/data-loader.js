@@ -69,7 +69,9 @@ function loadScript(url) {
 window.DATA_READY = (async function () {
   for (const file of DATA_FILES) {
 //    await loadScript(`${DATA_BASE_URL}/${file}`);
-    await loadScript(`${window.DATA_BASE_URL}/${file}`);
+    // grammar-db.js is built into this repository (tools/build_grammar.py) and deployed with the app,
+    // so it is read from here, not from the separate data site
+    await loadScript(file === "grammar-db.js" ? `./data/${file}` : `${window.DATA_BASE_URL}/${file}`);
 
   }
 })();

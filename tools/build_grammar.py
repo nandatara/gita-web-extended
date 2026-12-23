@@ -115,8 +115,10 @@ class Skd:
                 self.byloose.setdefault(loose(s), []).append(s)
         self.rules = json.load(open(f'{v2}/forms/nouns.json', encoding='utf-8'))
         self.verbs = {}                                  # form → [(ref, root, lak, pada, cell)]
+        self.present = {}                                # Dhātupāṭha reference → 3rd sg. present (to pick the right homonym)
         for line in open(os.path.join(path, 'tools/verb_forms.jsonl'), encoding='utf-8'):
             p = json.loads(line)
+            if p['lak'] == 'law' and p['cells'] and p['cells'][0]: self.present.setdefault(p['ref'], p['cells'][0][0])
             for ci, forms in enumerate(p['cells'] or []):
                 for f in forms: self.verbs.setdefault(norm(f), []).append((p['ref'], p['root'], p['lak'], p['pada'], ci))
         Iv = json.load(open(f'{v2}/forms/v.json', encoding='utf-8'))
@@ -137,22 +139,32 @@ class Skd:
         if key not in self.chunks: self.chunks[key] = json.load(open(f'{self.v2}/text/{code}/{k}.json', encoding='utf-8'))
         return self.chunks[key].get(eid)
 
-    def text(self, s, code):
+    def text(self, s, code, prefer=None):
         refs = dict(p.split(':') for p in self.heads.get(s, '').split('|') if ':' in p)
         if code not in refs: return None
-        e = self.entry(code, refs[code].split(',')[0])
+        ids = refs[code].split(',')
+        eid = ids[0]
+        if prefer:                                       # the homonym whose entry shows this form (करोति for √kṛ 8)
+            for i in ids:
+                e = self.entry(code, i); t = e[0] if isinstance(e, list) else (e if isinstance(e, str) else '')
+                if prefer in t: eid = i; break
+        e = self.entry(code, eid)
         t = e[0] if isinstance(e, list) else (e if isinstance(e, str) else '')
+        if prefer and prefer in t:                       # Apte puts homonyms in one entry: {vI.v} … {vII.v} …
+            i = t.rfind('{v', 0, t.find(prefer))
+            if i > 0: t = t[i:]
         return re.sub(r'<[^>]+>', ' ', t)
 
-    def gloss(self, s):
+    def gloss(self, s, prefer=None):
         """a short English gloss: Apte's first sense, else Macdonell's, else Monier-Williams'"""
         for code in ('ap90', 'md', 'mw', 'cae'):
-            t = self.text(s, code)
+            t = self.text(s, code, prefer if code == 'ap90' else None)
             if not t: continue
             t = re.sub(r'\{[^}]*\}', ' ', t)
             t = re.sub(r'\[[^\]]*\]', ' ', t)
             t = re.sub(r'^[^A-Za-zāīūṛṝḷṅñṭḍṇśṣṃḥĀĪŪṚŚṢ(‘]*', '', t)                    # the headword and its marks
             t = re.sub(r'^\s*(\d+\.\s*)?((a|m|f|n|ind|mfn|adj|pron|num|P|A|U|Ā|cl\. \d+)\.\s*)+', '', t.strip())
+            t = re.sub(r'^\([^)]*\)\s*', '', t)                                           # the principal parts
             t = re.sub(r'--\d+|\s--\S*|^\d+\s', ' ', t)
             t = re.sub(r'\s+', ' ', t).strip(' ,;.-—')
             t = re.split(r'(?<=[a-z\)]);\s|\s—\s|\s\d\s', t)[0]
@@ -330,7 +342,8 @@ class Analyzer:
         k = self.k
         for p in out:
             p['deva'] = slp2dev(p['stem'])
-            p['gloss'] = k.gloss(p['stem']) if p['stem'] in k.heads and p['k'] not in ('avyaya', 'pronoun') else ''
+            pres = slp2dev(k.present[p['ref']]) if p['k'] == 'verb' and p.get('ref') in k.present else None
+            p['gloss'] = k.gloss(p['stem'], pres) if p['stem'] in k.heads and p['k'] not in ('avyaya', 'pronoun') else ''
             p['dicts'] = k.ndicts(p['stem'])
             if p['k'] == 'compound':
                 p['members'] = [{'stem': m, 'deva': slp2dev(m), 'gloss': k.gloss(m)} for m in p['members']]

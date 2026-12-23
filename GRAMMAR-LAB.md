@@ -40,7 +40,10 @@ Needs Python 3 and Node, the Sanskrit Dictionary's data (`skd-data`) and Calcula
 ```
 python tools/build_grammar.py --skd ../skd-data --concordance ../mp15/data/gita/concordance.json
 node tools/derive_grammar.mjs ../mp15
+python tools/export_calc.py ../mp15/data/gita
 ```
+
+The last line refreshes the text and analyses that Calculator+'s गीता tab reads (no translations or commentaries).
 
 The first reads `raw-grammar-data/` and the chapters' word meanings and writes `data/grammar-db.js` (and the
 concordance for Calculator+); the second adds the engine's derivations (about 30 minutes the first time,

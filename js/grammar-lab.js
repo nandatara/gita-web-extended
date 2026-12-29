@@ -180,12 +180,13 @@ const slpToIastGL = s => [...s].map(c => ({ A: 'ā', I: 'ī', U: 'ū', f: 'ṛ',
 
 function parseCard(p, a) {
     const [label, colour] = KIND[p.k] || [p.k, 'gray'];
-    const stemLine = p.k === 'avyaya' ? '' : `<p class="text-xs font-bold text-gray-400 uppercase mb-1">${p.k === 'verb' ? 'Root (धातु)' : 'Stem (प्रातिपदिक)'}</p>
-        <p class="text-2xl font-bold devanagari text-gray-800 dark:text-gray-100">${p.k === 'verb' ? '√' : ''}${glEsc(p.deva)} <span class="text-sm font-normal text-gray-500 font-mono">${glEsc(slpToIastGL(p.stem))}</span></p>
+    const stemLine = p.k === 'avyaya' ? '' : `<p class="text-xs font-bold text-gray-400 uppercase mb-1">${['verb', 'verbpart', 'krt'].includes(p.k) ? 'Root (धातु)' : 'Stem (प्रातिपदिक)'}</p>
+        <p class="text-2xl font-bold devanagari text-gray-800 dark:text-gray-100">${['verb', 'verbpart', 'krt'].includes(p.k) ? '√' : ''}${glEsc(p.deva)} <span class="text-sm font-normal text-gray-500 font-mono">${glEsc(slpToIastGL(p.stem))}</span></p>
         ${p.gloss ? `<p class="text-sm text-gray-600 dark:text-gray-300 italic">${glEsc(p.gloss)}</p>` : ''}`;
     const members = p.members ? `<div class="mt-2"><p class="text-xs font-bold text-gray-400 uppercase mb-1">Members</p><div class="flex flex-wrap gap-2">${p.members.map(m =>
         `<a href="${SKD_URL}#w=${encodeURIComponent(m.stem)}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-amber-50 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-700 hover:border-amber-500" title="${glEsc(m.gloss)}"><span class="devanagari text-lg">${glEsc(m.deva)}</span> <span class="text-xs text-gray-500">${glEsc(m.gloss.slice(0, 40))}</span></a>`).join('')}</div></div>` : '';
-    const lines = (p.text || []).map(t => `<li>${glEsc(t)}</li>`).join('');
+    const here = p.src === 'dcs' && (p.text || []).length > 1;      // the corpus names the case in this verse; the form could also be the others
+    const lines = (p.text || []).map((t, i) => `<li>${here && i === 0 ? `<b>${glEsc(t)}</b> <span class="text-xs text-green-700 dark:text-green-400">← in this verse</span>` : here ? `<span class="text-gray-500">${glEsc(t)}</span>` : glEsc(t)}</li>`).join('');
     const steps = p.steps && p.steps.length ? `<details class="mt-2"><summary class="cursor-pointer text-sm text-green-700 dark:text-green-400 font-semibold">✓ Derived by Calculator+, sūtra by sūtra (${p.steps.length} steps)</summary>
         <ol class="mt-2 ml-5 list-decimal text-sm space-y-1">${p.steps.map(([id, t]) => `<li><span class="font-mono">${glEsc(t)}</span>${id ? ` <span class="text-xs text-gray-500">— ${String(id).split(' ').map(sutraLink).join(' ')}</span>` : ''}</li>`).join('')}</ol></details>` : '';
     const form = encodeURIComponent((a.slp || '').replace(/M$/, 'm'));
@@ -211,7 +212,8 @@ function showWordDetails(word, deva, a) {
     const shown = deva || word;
     if (!a) { panel.innerHTML = `<div class="text-center mt-8"><h3 class="text-3xl font-bold devanagari text-gray-500">${glEsc(shown)}</h3><p class="text-gray-500 mt-2">No analysis for this word.</p></div>`; return; }
     const parses = a.parses || [];
-    const more = parses.length > 1 ? `<p class="text-xs text-gray-500 mb-2">${parses.length} possible readings; the first fits this verse best.</p>` : '';
+    const more = parses.length > 1 ? `<p class="text-xs text-gray-500 mb-2">${parses.length} possible readings; the first ${parses[0].src === 'dcs' ? 'is the one in this verse' : 'fits this verse best'}.</p>` : '';
+    const credit = parses[0]?.src === 'dcs' ? `<p class="text-xs text-gray-400 mt-2">Reading in this verse: <a class="hover:underline" href="https://github.com/OliverHellwig/sanskrit" target="_blank" rel="noopener">Digital Corpus of Sanskrit</a> (O. Hellwig), CC BY 4.0.</p>` : '';
     panel.innerHTML = `
         <div class="border-b border-gray-200 dark:border-gray-700 pb-3 mb-4">
             <h3 class="text-4xl font-bold text-gray-800 dark:text-white devanagari mb-1">${glEsc(shown)}</h3>
@@ -220,7 +222,7 @@ function showWordDetails(word, deva, a) {
         </div>
         ${more}
         ${parses.length ? parses.map(p => parseCard(p, a)).join('') : `<p class="text-gray-500 italic">The word could not be analysed automatically.
-            <a class="text-orange-600 hover:underline" href="${SKD_URL}#w=${encodeURIComponent(a.slp || devaToSlpGL(deva || a.sanskrit || ''))}" target="_blank" rel="noopener">Try the Sanskrit Dictionary ↗</a></p>`}`;
+            <a class="text-orange-600 hover:underline" href="${SKD_URL}#w=${encodeURIComponent(a.slp || devaToSlpGL(deva || a.sanskrit || ''))}" target="_blank" rel="noopener">Try the Sanskrit Dictionary ↗</a></p>`}${credit}`;
 }
 
 /* ---------------- reference modules ---------------- */

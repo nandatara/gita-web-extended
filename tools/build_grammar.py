@@ -302,11 +302,11 @@ class Analyzer:
             out.append({'k': 'verb', 'stem': root, 'ref': ref, 'lak': lak, 'pada': pada, 'cell': cell})
         if not any(p['k'] == 'verb' for p in out):                # a verb with a prefix: prAhuH = pra + AhuH
             for u in UPASARGA:
-                for pre, rest0 in ((u, None), (u[:-1] + 'A', 'A') if u.endswith('a') else (None, None)):
+                for pre, rest0 in ((u, None), *(((u[:-1] + 'A', 'A'), (u[:-1] + 'A', 'a')) if u.endswith('a') else ())):
                     if not pre or not s.startswith(pre) or len(s) - len(pre) < 3: continue
                     rest = (rest0 or '') + s[len(pre):]
                     for ref, root, lak, pada, cell in k.verbs.get(rest, [])[:2]:
-                        out.append({'k': 'verb', 'stem': root, 'pre': u, 'ref': ref, 'lak': lak, 'pada': pada, 'cell': cell})
+                        out.append({'k': 'verb', 'stem': root, 'pre': u, 'rest': rest, 'ref': ref, 'lak': lak, 'pada': pada, 'cell': cell})
                 if any(p['k'] == 'verb' for p in out): break
         if s not in AVYAYA and s in k.heads and k.indeclinable(s) and not any(p['k'] == 'verb' for p in out):
             out.append({'k': 'avyaya', 'stem': s})
@@ -365,10 +365,13 @@ def label_text(p):
         P = ['प्रथमपुरुषः 3rd', 'मध्यमपुरुषः 2nd', 'उत्तमपुरुषः 1st']
         pre = f" (with the prefix {slp2iast(p['pre'])}-)" if p.get('pre') else ''
         return [f"{L.get(p['lak'], p['lak'])}, {P[p['cell'] // 3]} {['sg.', 'du.', 'pl.'][p['cell'] % 3]}, {'परस्मैपदम्' if p['pada'] == 'P' else 'आत्मनेपदम्'}{pre}"]
+    if p.get('lab'): return [p['lab']]
     if p['k'] == 'verbpart':
         return [{'ppp': 'past participle (क्त)', 'inf': 'infinitive (तुमुन्)', 'aor': 'aorist', 'pres': 'present', 'fut': 'future', 'caus': 'causative',
                  'desid': 'desiderative', 'pass': 'passive', 'freq': 'intensive', 'part': 'principal part'}.get(p['kind'], p['kind']) + ' (from Apte)']
     if p['k'] == 'avyaya': return ['अव्ययम् · indeclinable']
+    if p['k'] == 'krt' and p.get('kind') == 'tumun': return ['तुमुन् · infinitive: “to …”']
+    if p['k'] == 'krt' and p.get('kind') == 'ktvA': return ['क्त्वा · gerund (absolutive): “having …-ed”']
     if p['k'] == 'krt': return ['ल्यप् · gerund (absolutive) of a verb with a prefix: “having …-ed”']
     return []
 
@@ -431,8 +434,19 @@ def main():
     meanings = {}
     for f in glob.glob(os.path.join(ROOT, 'data/chapter-*.js')):
         if re.search(r'chapter-\d+\.js$', f): meanings.update(word_meanings(f))
-    db, nwords, nparsed, nmeant = {}, 0, 0, 0
+    from dcs_readings import Dcs, key as dcs_key
+    dcs = Dcs(ROOT, k, k.gloss); order = []
+    for key in sorted(old, key=lambda x: tuple(map(int, x.split(':')))):
+        c, v = map(int, key.split(':')); fv = v - 1 if c == 13 else v
+        P = ps[c - 1].get(fv) if c - 1 < len(ps) else None
+        if P: order += [(key, norm(dev2slp(w))) for w in P[0]]
     cache = {}
+    def known(s):
+        if s not in cache: cache[s] = A.parses(s)
+        return bool(cache[s])
+    dcs.align(order, known)
+    print(f"Digital Corpus of Sanskrit: {dcs.stats['aligned']:,} of {len(order):,} words of the padaccheda aligned")
+    db, nwords, nparsed, nmeant = {}, 0, 0, 0
     for key in old:
         c, v = map(int, key.split(':'))
         fv = v - 1 if c == 13 else v                     # the raw files number chapter 13 from Arjuna's 2nd verse
@@ -463,18 +477,28 @@ def main():
             lk = latin_key(w)
             meaning = next((m for kk, m in mm if kk == lk), '') or next((m for kk, m in mm if kk and (kk.startswith(lk) or lk.startswith(kk)) and min(len(kk), len(lk)) > 3), '')
             parses.sort(key=lambda p: -fit(p, meaning))
+            if slp: parses = dcs.choose(key, slp, parses)
             nparsed += bool(parses); nmeant += bool(meaning)
             an[w] = {'sanskrit': sa, 'slp': slp, 'meaning': meaning,
-                     'parses': [{**p, 'text': label_text(p)} for p in parses]}
+                     'parses': [{**{x: y for x, y in p.items() if x != 'lab'}, 'text': p.get('text') or label_text(p)} for p in parses]}
             # the fields the app used before
             if parses:
-                p = parses[0]; an[w].update({'root': p['deva'], 'grammar': '; '.join(label_text(p)[:2]), 'type': p['k']})
+                p = parses[0]; an[w].update({'root': p['deva'], 'grammar': '; '.join((p.get('text') or label_text(p))[:2]), 'type': p['k']})
         d['analysis'] = an
         db[key] = d
     with open(os.path.join(ROOT, 'data/grammar-db.js'), 'w', encoding='utf-8') as f:
         f.write('// Built by tools/build_grammar.py (and tools/derive_grammar.mjs) — do not edit by hand.\nconst GRAMMAR_DB = ')
         json.dump(db, f, ensure_ascii=False, separators=(',', ':'))
         f.write(';\n')
+    print(', '.join(f'{a}: {b:,}' for a, b in sorted(dcs.stats.items())))
+    if '--spelling' in sys.argv:                             # words of the padaccheda that the corpus spells differently
+        with open(sys.argv[sys.argv.index('--spelling') + 1], 'w', encoding='utf-8-sig') as f:
+            f.write('verse,kind,padaccheda,DCS,padaccheda (Devanagari),DCS (Devanagari)\n'); rows = []
+            for (v, kk), (good, slip, cpd) in dcs.fixed.items():
+                w = next((x for x in db[v]['padaccheda'] if dcs_key(norm(dev2slp(db[v]['analysis'][x]['sanskrit']))) == kk), None)
+                if w and not (cpd and not slip): rows.append((not slip, v, w, good))
+            for ns, v, w, good in sorted(rows, key=lambda r: (r[0], [int(x) for x in r[1].split(':')])):
+                f.write(f"{v.replace(':', '.')},{'different reading or word split' if ns else 'probable misspelling'},{w},{slp2iast(good)},{db[v]['analysis'][w]['sanskrit']},{slp2dev(good)}\n")
     if '--concordance' in sys.argv: write_concordance(db, sys.argv[sys.argv.index('--concordance') + 1])
     print(f'{len(db)} verses, {nwords:,} words: {nparsed:,} analysed ({100 * nparsed / max(nwords, 1):.0f}%), '
           f'{nmeant:,} with this verse\'s meaning; {len(cache):,} distinct forms ({time.time() - t0:.0f} s)')

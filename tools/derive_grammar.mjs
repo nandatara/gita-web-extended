@@ -53,8 +53,8 @@ for (const [vk, d] of Object.entries(db)) {
         tried++;
         const T = table(`c|${p.ref}|${p.lak}|${p.pada}`, `Web.Conj ${q(p.ref)} ${q(p.lak)} ${q(p.pada)}`);
         const cell = T && T[1][Math.floor(p.cell / 3)][p.cell % 3];
-        const rest = p.pre ? null : w;
-        const f = cell && (cell.find(x => norm(x[0]) === rest) || (p.pre && cell[0]));
+        const rest = norm(p.rest || w);
+        const f = cell && (cell.find(x => norm(x[0]) === rest) || (p.pre && !p.rest && cell[0]));
         if (f) { Object.assign(p, { ok: true, steps: f[2] }); ok++; }
       }
     }

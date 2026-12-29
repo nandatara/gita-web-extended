@@ -1,1 +1,3 @@
-“EXTENDED STAGING – deployed at https://gitatara-extended.netlify.app”
+Interactive Bhagavad Gita: https://gita.gtnmtn.org (GitHub Pages, this repository)
+Data: https://nandatara.github.io/gita-data (repository gita-data)
+Recitation: https://nandatara.github.io/gita-audio (repository gita-audio, folder audio/)

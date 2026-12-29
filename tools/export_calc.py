@@ -16,7 +16,7 @@ g = open(os.path.join(ROOT, 'data/grammar-db.js'), encoding='utf-8').read()
 G = json.loads(g[g.index('{'):g.rindex('}') + 1])
 ci = open(os.path.join(ROOT, 'data/chapter-info.js'), encoding='utf-8').read()
 CI = json.loads(re.sub(r',\s*([}\]])', r'\1', ci[ci.index('{'):ci.rindex('}') + 1]))
-KEEP = ('k', 'stem', 'deva', 'labels', 'text', 'gloss', 'dicts', 'members', 'ref', 'lak', 'pada', 'cell', 'pre', 'kind', 'ok', 'G', 'ncell')
+KEEP = ('k', 'stem', 'deva', 'labels', 'text', 'gloss', 'dicts', 'members', 'ref', 'lak', 'pada', 'cell', 'pre', 'kind', 'ok', 'G', 'ncell', 'src')
 index, total = [], 0
 for f in sorted((x for x in glob.glob(os.path.join(ROOT, 'data/chapter-*.js')) if re.search(r'chapter-\d+\.js$', x)), key=lambda x: int(re.search(r'chapter-(\d+)', x).group(1))):
     if not re.search(r'chapter-\d+\.js$', f): continue

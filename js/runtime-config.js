@@ -12,7 +12,7 @@
     isLocal;
 
   window.RUNTIME_CONFIG = {
-    DATA_BASE_URL: useLocal ? "./data" : "https://idyllic-monstera-f8004a.netlify.app",
-    AUDIO_BASE_URL: useLocal ? "" : "https://cozy-sorbet-09ae9e.netlify.app",
+    DATA_BASE_URL: useLocal ? "./data" : "https://nandatara.github.io/gita-data",   // the repository gita-data (GitHub Pages)
+    AUDIO_BASE_URL: useLocal ? "" : "https://nandatara.github.io/gita-audio",  // the repository gita-audio, folder audio/
   };
 })();
